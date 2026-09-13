@@ -11,5 +11,8 @@
     "url": "git+https://github.com/Chzhqv/fragments.git"
   },
   "author": "Nikita Chizhikov",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "prettier": "3.9.6"
+  }
 }
