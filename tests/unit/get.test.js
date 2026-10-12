@@ -3,6 +3,7 @@
 const request = require('supertest');
 
 const app = require('../../src/app');
+const { Fragment } = require('../../src/model/fragment');
 
 describe('GET /v1/fragments', () => {
   // If the request is missing the Authorization header, should be forbidden
@@ -36,5 +37,17 @@ describe('GET /v1/fragments', () => {
       .auth('test-user1@fragments-testing.com', 'test-password1');
     expect(res.statusCode).toBe(200);
     expect(res.body.fragments).toContain(postRes.body.fragment.id);
+  });
+
+  // If the database fails while listing fragments, we should get a 500
+  test('returns 500 if fragments cannot be listed', async () => {
+    jest.spyOn(Fragment, 'byUser').mockRejectedValueOnce(new Error('db down'));
+
+    const res = await request(app)
+      .get('/v1/fragments')
+      .auth('test-user1@fragments-testing.com', 'test-password1');
+    expect(res.statusCode).toBe(500);
+    expect(res.body.status).toBe('error');
+    expect(res.body.error.code).toBe(500);
   });
 });
