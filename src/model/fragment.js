@@ -1,0 +1,110 @@
+const { randomUUID } = require('crypto');
+const contentType = require('content-type');
+
+// Functions for working with fragment metadata/data using our DB
+const {
+  readFragment,
+  writeFragment,
+  readFragmentData,
+  writeFragmentData,
+  listFragments,
+  deleteFragment,
+} = require('./data');
+
+// Media types we currently support. More will be added later.
+const supportedTypes = ['text/plain'];
+
+class Fragment {
+  constructor({ id, ownerId, created, updated, type, size = 0 }) {
+    if (!ownerId) {
+      throw new Error('ownerId is required');
+    }
+    if (!type) {
+      throw new Error('type is required');
+    }
+    if (typeof size !== 'number' || size < 0) {
+      throw new Error(`size must be a non-negative number, got ${size}`);
+    }
+    if (!Fragment.isSupportedType(type)) {
+      throw new Error(`unsupported type: ${type}`);
+    }
+
+    const now = new Date().toISOString();
+    this.id = id || randomUUID();
+    this.ownerId = ownerId;
+    this.created = created || now;
+    this.updated = updated || now;
+    this.type = type;
+    this.size = size;
+  }
+
+  /** Get all fragment ids (or full fragments if expand) for the given user */
+  static async byUser(ownerId, expand = false) {
+    const fragments = (await listFragments(ownerId, expand)) || [];
+    // Expanded results come back as JSON strings, turn them into Fragment instances
+    return expand ? fragments.map((fragment) => new Fragment(JSON.parse(fragment))) : fragments;
+  }
+
+  /** Get a fragment for the user by id; throws if not found */
+  static async byId(ownerId, id) {
+    const fragment = await readFragment(ownerId, id);
+    if (!fragment) {
+      throw new Error(`fragment not found: ownerId=${ownerId}, id=${id}`);
+    }
+    return new Fragment(fragment);
+  }
+
+  /** Delete a fragment's metadata and data */
+  static delete(ownerId, id) {
+    return deleteFragment(ownerId, id);
+  }
+
+  /** Save the fragment's metadata, updating its updated time */
+  save() {
+    this.updated = new Date().toISOString();
+    return writeFragment(this);
+  }
+
+  /** Get the fragment's data */
+  getData() {
+    return readFragmentData(this.ownerId, this.id);
+  }
+
+  /** Set the fragment's data (must be a Buffer) and update its size */
+  async setData(data) {
+    if (!Buffer.isBuffer(data)) {
+      throw new Error('data must be a Buffer');
+    }
+    this.size = data.length;
+    await this.save();
+    return writeFragmentData(this.ownerId, this.id, data);
+  }
+
+  /** Mime type without charset, e.g. "text/html; charset=utf-8" -> "text/html" */
+  get mimeType() {
+    const { type } = contentType.parse(this.type);
+    return type;
+  }
+
+  /** True if the fragment is a text/* type */
+  get isText() {
+    return this.mimeType.startsWith('text/');
+  }
+
+  /** Formats this fragment can be converted to */
+  get formats() {
+    return [this.mimeType];
+  }
+
+  /** True if we support this Content-Type (charset is ignored) */
+  static isSupportedType(value) {
+    try {
+      const { type } = contentType.parse(value);
+      return supportedTypes.includes(type);
+    } catch {
+      return false;
+    }
+  }
+}
+
+module.exports.Fragment = Fragment;
