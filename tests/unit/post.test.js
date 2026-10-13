@@ -58,7 +58,7 @@ describe('POST /v1/fragments', () => {
     expect(res.headers.location).toMatch(new RegExp(`/v1/fragments/${res.body.fragment.id}$`));
   });
 
-  // Not supported types should be rejected
+  // Not supported types shokuld be rejected
   test('unsupported types are denied with 415', async () => {
     const res = await request(app)
       .post('/v1/fragments')
