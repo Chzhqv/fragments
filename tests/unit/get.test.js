@@ -50,4 +50,19 @@ describe('GET /v1/fragments', () => {
     expect(res.body.status).toBe('error');
     expect(res.body.error.code).toBe(500);
   });
+
+  test('?expand=1 returns full metadata for each fragment', async () => {
+    const postRes = await request(app)
+      .post('/v1/fragments')
+      .auth('test-user1@fragments-testing.com', 'test-password1')
+      .set('Content-Type', 'text/plain')
+      .send('hello');
+    expect(postRes.statusCode).toBe(201);
+
+    const res = await request(app)
+      .get('/v1/fragments?expand=1')
+      .auth('test-user1@fragments-testing.com', 'test-password1');
+    expect(res.statusCode).toBe(200);
+    expect(res.body.fragments).toContainEqual(postRes.body.fragment);
+  });
 });
