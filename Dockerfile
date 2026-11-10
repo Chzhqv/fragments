@@ -46,7 +46,7 @@ COPY --chown=node:node --from=dependencies /app/node_modules ./node_modules
 EXPOSE 8080
 
 # Switch to non-root user
-USER node
+USER 1000:1000
 
 # Start application
-CMD npm start
+CMD ["npm", "start"]
