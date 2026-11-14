@@ -63,11 +63,22 @@ describe('POST /v1/fragments', () => {
     const res = await request(app)
       .post('/v1/fragments')
       .auth(email, password)
-      .set('Content-Type', 'application/json')
+      .set('Content-Type', 'audio/webm')
       .send(JSON.stringify({ hello: 'world' }));
 
     expect(res.statusCode).toBe(415);
     expect(res.body.status).toBe('error');
     expect(res.body.error.code).toBe(415);
+  });
+
+  test('POST JSON', async () => {
+    const res = await request(app)
+      .post('/v1/fragments')
+      .auth(email, password)
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ hello: 'world' }));
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.fragment.type).toBe('application/json');
   });
 });

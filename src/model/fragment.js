@@ -11,8 +11,8 @@ const {
   deleteFragment,
 } = require('./data');
 
-// Media types we currently support. More will be added later.
-const supportedTypes = ['text/plain'];
+// Media types currently support
+const supportedTypes = ['text/plain', 'text/markdown', 'text/html', 'text/csv', 'application/json'];
 
 class Fragment {
   constructor({ id, ownerId, created, updated, type, size = 0 }) {
