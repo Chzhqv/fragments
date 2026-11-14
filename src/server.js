@@ -20,5 +20,10 @@ const server = stoppable(
   })
 );
 
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received, shutting down');
+  server.stop(() => process.exit(0));
+});
+
 // Export our server instance so other parts of our code can access it if necessary.
 module.exports = server;
