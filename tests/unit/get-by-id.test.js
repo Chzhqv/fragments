@@ -32,4 +32,55 @@ describe('GET /v1/fragments/:id', () => {
     expect(res.body.status).toBe('error');
     expect(res.body.error.code).toBe(404);
   });
+
+  test('returns the formatted markdown to html', async () => {
+    const postRes = await request(app)
+      .post('/v1/fragments')
+      .auth(email, password)
+      .set('Content-Type', 'text/markdown')
+      .send('# Hello fragment');
+    expect(postRes.statusCode).toBe(201);
+
+    const res = await request(app)
+      .get(`/v1/fragments/${postRes.body.fragment.id}`)
+      .auth(email, password)
+      .set('Accept', 'text/html');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers.vary).toMatch(/Accept/);
+    expect(res.headers['content-type']).toMatch(/^text\/html/);
+    expect(res.text).toBe('<h1>Hello fragment</h1>\n');
+  });
+
+  test('returns the unformatted markdown', async () => {
+    const postRes = await request(app)
+      .post('/v1/fragments')
+      .auth(email, password)
+      .set('Content-Type', 'text/markdown')
+      .send('# Hello fragment');
+    expect(postRes.statusCode).toBe(201);
+
+    const res = await request(app)
+      .get(`/v1/fragments/${postRes.body.fragment.id}`)
+      .auth(email, password);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toMatch(/^text\/markdown/);
+    expect(res.text).toBe('# Hello fragment');
+  });
+
+  test('returns 406 on unsupported format', async () => {
+    const postRes = await request(app)
+      .post('/v1/fragments')
+      .auth(email, password)
+      .set('Content-Type', 'text/plain')
+      .send('Hello fragment');
+    expect(postRes.statusCode).toBe(201);
+
+    const res = await request(app)
+      .get(`/v1/fragments/${postRes.body.fragment.id}`)
+      .auth(email, password)
+      .set('Accept', 'text/html');
+    expect(res.statusCode).toBe(406);
+    expect(res.body.status).toBe('error');
+    expect(res.body.error.code).toBe(406);
+  });
 });

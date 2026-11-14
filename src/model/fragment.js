@@ -14,6 +14,14 @@ const {
 // Media types currently support
 const supportedTypes = ['text/plain', 'text/markdown', 'text/html', 'text/csv', 'application/json'];
 
+const validConversions = {
+  'text/plain': ['text/plain'],
+  'text/markdown': ['text/markdown', 'text/html', 'text/plain'],
+  'text/html': ['text/html', 'text/plain'],
+  'text/csv': ['text/csv', 'text/plain'],
+  'application/json': ['application/json', 'text/plain'],
+};
+
 class Fragment {
   constructor({ id, ownerId, created, updated, type, size = 0 }) {
     if (!ownerId) {
@@ -91,9 +99,9 @@ class Fragment {
     return this.mimeType.startsWith('text/');
   }
 
-  /** Formats this fragment can be converted to */
+  /** For each type, the types it can be converted to */
   get formats() {
-    return [this.mimeType];
+    return validConversions[this.mimeType];
   }
 
   /** True if we support this Content-Type (charset is ignored) */
