@@ -46,11 +46,11 @@ class Fragment {
     this.size = size;
   }
 
-  /** Get all fragment ids (or full fragments if expand) for the given user */
+  /** Get all fragment ids**/
   static async byUser(ownerId, expand = false) {
     const fragments = (await listFragments(ownerId, expand)) || [];
-    // Expanded results come back as JSON strings, turn them into Fragment instances
-    return expand ? fragments.map((fragment) => new Fragment(JSON.parse(fragment))) : fragments;
+    // Expanded results 
+    return expand ? fragments.map((fragment) => new Fragment(fragment)) : fragments;
   }
 
   /** Get a fragment for the user by id; throws if not found */
