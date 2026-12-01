@@ -1,6 +1,6 @@
 // src/routes/api/delete.js
 
-const { createErrorResponse,  createSuccessResponse } = require('../../response');
+const { createErrorResponse, createSuccessResponse } = require('../../response');
 const { Fragment } = require('../../model/fragment');
 const logger = require('../../logger');
 
