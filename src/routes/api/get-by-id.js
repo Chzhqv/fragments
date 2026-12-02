@@ -3,6 +3,9 @@
 const { createErrorResponse } = require('../../response');
 const { Fragment } = require('../../model/fragment');
 const logger = require('../../logger');
+const sharp = require('sharp');
+const { parse } = require('csv-parse/sync');
+const yaml = require('js-yaml');
 const markdownit = require('markdown-it');
 const md = markdownit();
 
@@ -31,6 +34,21 @@ module.exports = async (req, res) => {
       const html = md.render(data.toString());
       res.set('Content-Type', 'text/html');
       return res.status(200).send(html);
+    }
+    if (fragment.mimeType === 'text/csv' && type === 'application/json') {
+      const rows = parse(data.toString(), { columns: true });
+      return res.status(200).json(rows);
+    }
+    if (fragment.mimeType === 'application/json' && type === 'application/yaml') {
+      const yamlText = yaml.dump(JSON.parse(data.toString()));
+      res.set('Content-Type', type);
+      return res.status(200).send(yamlText);
+    }
+    if (fragment.mimeType.startsWith('image/') && type !== fragment.mimeType) {
+      const format = type.split('/')[1];
+      const image = await sharp(data).toFormat(format).toBuffer();
+      res.set('Content-Type', type);
+      return res.status(200).send(image);
     }
     res.set('Content-Type', type);
     res.status(200).send(data);

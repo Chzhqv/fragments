@@ -12,14 +12,29 @@ const {
 } = require('./data');
 
 // Media types currently support
-const supportedTypes = ['text/plain', 'text/markdown', 'text/html', 'text/csv', 'application/json'];
+const imageTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
+const supportedTypes = [
+  'text/plain',
+  'text/markdown',
+  'text/html',
+  'text/csv',
+  'application/json',
+  'application/yaml',
+  ...imageTypes,
+];
 
 const validConversions = {
   'text/plain': ['text/plain'],
   'text/markdown': ['text/markdown', 'text/html', 'text/plain'],
   'text/html': ['text/html', 'text/plain'],
-  'text/csv': ['text/csv', 'text/plain'],
-  'application/json': ['application/json', 'text/plain'],
+  'text/csv': ['text/csv', 'text/plain', 'application/json'],
+  'application/json': ['application/json', 'text/plain', 'application/yaml'],
+  'application/yaml': ['application/yaml', 'text/plain'],
+  'image/png': imageTypes,
+  'image/jpeg': imageTypes,
+  'image/webp': imageTypes,
+  'image/gif': imageTypes,
+  'image/avif': imageTypes,
 };
 
 class Fragment {
@@ -49,7 +64,7 @@ class Fragment {
   /** Get all fragment ids**/
   static async byUser(ownerId, expand = false) {
     const fragments = (await listFragments(ownerId, expand)) || [];
-    // Expanded results 
+    // Expanded results
     return expand ? fragments.map((fragment) => new Fragment(fragment)) : fragments;
   }
 
