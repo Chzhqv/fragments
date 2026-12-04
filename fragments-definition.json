@@ -1,0 +1,124 @@
+{
+  "taskDefinitionArn": "arn:aws:ecs:us-east-2:538094640603:task-definition/fragments-task:21",
+  "containerDefinitions": [
+    {
+      "name": "fragments-container",
+      "image": "538094640603.dkr.ecr.us-east-2.amazonaws.com/fragments:latest",
+      "cpu": 256,
+      "memoryReservation": 512,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 8080,
+          "protocol": "tcp",
+          "name": "fragments-container-8080-tcp",
+          "appProtocol": "http"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "AWS_COGNITO_POOL_ID",
+          "value": "us-east-2_SqXqsJ2ex"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "us-east-2"
+        },
+        {
+          "name": "API_URL",
+          "value": "http://fragments-lb-186624544.us-east-2.elb.amazonaws.com"
+        },
+        {
+          "name": "FRAGMENTS_LOG_LEVEL",
+          "value": "debug"
+        },
+        {
+          "name": "AWS_DYNAMODB_TABLE_NAME",
+          "value": "fragments"
+        },
+        {
+          "name": "AWS_S3_BUCKET_NAME",
+          "value": "nchizhikov-fragments"
+        },
+        {
+          "name": "AWS_COGNITO_CLIENT_ID",
+          "value": "7qjn1hlvuflmdddit01rar7s6k"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/fragments-task",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      },
+      "systemControls": []
+    }
+  ],
+  "family": "fragments-task",
+  "taskRoleArn": "arn:aws:iam::538094640603:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::538094640603:role/LabRole",
+  "networkMode": "awsvpc",
+  "revision": 21,
+  "volumes": [],
+  "status": "ACTIVE",
+  "requiresAttributes": [
+    {
+      "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+    },
+    {
+      "name": "ecs.capability.execution-role-awslogs"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.ecr-auth"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.21"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.task-iam-role"
+    },
+    {
+      "name": "ecs.capability.execution-role-ecr-pull"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+    },
+    {
+      "name": "ecs.capability.task-eni"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.29"
+    }
+  ],
+  "placementConstraints": [],
+  "compatibilities": [
+    "EC2",
+    "MANAGED_INSTANCES",
+    "FARGATE"
+  ],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "registeredAt": "2026-12-04T02:43:47.273Z",
+  "registeredBy": "arn:aws:iam::538094640603:user/odl_user_2491428",
+  "enableFaultInjection": false,
+  "tags": []
+}
